@@ -16,6 +16,11 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+/* disable button zoom for more mobile friendliness */
+button {
+  touch-action: manipulation;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

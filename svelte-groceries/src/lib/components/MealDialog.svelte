@@ -125,7 +125,7 @@
 			</DialogDescription>
 		</DialogHeader>
 
-		<div class="space-y-4">
+		<div class="space-y-4 overflow-x-auto">
 			<div>
 				<Input bind:value={mealName} placeholder="Meal name..." class="w-full" />
 			</div>

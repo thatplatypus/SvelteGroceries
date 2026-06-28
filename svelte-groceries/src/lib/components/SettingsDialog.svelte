@@ -2,14 +2,13 @@
 	import * as Dialog from '$lib/components/ui/dialog/';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { TrashIcon, Settings } from '@lucide/svelte';
-	import { groceryListStore } from '../../stores/groceryList';
+	import { groceryLists } from '../../stores/groceryList.svelte';
 	import { mealStore } from '../../stores/meal';
 
 	let open = $state(false);
 
 	const clearIngredients = () => {
-		groceryListStore.value = [];
-		groceryListStore.save();
+		groceryLists.clearList(groceryLists.activeListId);
 		open = false;
 	};
 
@@ -47,7 +46,7 @@
 					class="w-full justify-start"
 				>
 					<TrashIcon class="mr-2 h-4 w-4" />
-					Clear All Ingredients
+					Clear Active List
 				</Button>
 				<Button 
 					variant="destructive" 

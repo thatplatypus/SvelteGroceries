@@ -6,11 +6,10 @@
 	import { TypeAhead } from '$lib/components/ui/typeahead/';
 	import { Select, SelectContent, SelectItem, SelectTrigger } from '$lib/components/ui/select/';
 	import { PlusCircleIcon, TagIcon } from '@lucide/svelte';
-	import { groceryListStore } from '../../stores/groceryList';
+	import { groceryLists } from '../../stores/groceryList.svelte';
 	import { RingLoader } from 'svelte-loading-spinners';
 	import IngredientDialog from './IngredientDialog.svelte';
 
-	const ingredientList = groceryListStore;
 	let selectedIngredient: Ingredient | null = $state(null);
 	let searchValue = $state('');
 	let availableIngredients: Ingredient[] = $state([]);
@@ -21,7 +20,7 @@
 	let open = $state(false);
 
 	$effect(() => {
-		ingredientList.initialize();
+		groceryLists.initialize();
 		(async () => {
 			try {
 				availableIngredients = await $ingredientStore;
@@ -50,43 +49,9 @@
 	});
 
 	const AddIngredient = (ingredient: Ingredient) => {
-		console.log('Adding ingredient:', ingredient.name, 'to grocery list');
-		const existingIngredient = ingredientList.value.find((i) => i.id === ingredient.id);
-		if (existingIngredient) {
-			updateQuantity(existingIngredient, 1);
-		} else {
-			const newIngredient: Ingredient = {
-				...ingredient,
-				quantity: 1
-			};
-			ingredientList.value = [...ingredientList.value, newIngredient];
-		}
-		ingredientList.save();
-		console.log('Current grocery list:', ingredientList.value);
+		groceryLists.addItem(ingredient);
 		selectedIngredient = null;
 		searchValue = '';
-	};
-
-	const AddCustomIngredient = (name: string) => {
-		if (!name.trim()) return;
-
-		const newIngredient: Ingredient = {
-			id: ingredientList.value.length ? Math.max(...ingredientList.value.map((i) => i.id)) + 1 : 1,
-			name: name.trim(),
-			quantity: 1
-		};
-
-		ingredientList.value = [...ingredientList.value, newIngredient];
-		ingredientList.save();
-		selectedIngredient = null;
-		searchValue = '';
-	};
-
-	const updateQuantity = (ingredient: Ingredient, delta: number) => {
-		ingredientList.value = ingredientList.value.map((i) =>
-			i.id === ingredient.id ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i
-		);
-		ingredientList.save();
 	};
 
 	const toggleCategory = (category: string) => {

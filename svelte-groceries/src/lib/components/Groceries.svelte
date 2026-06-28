@@ -2,17 +2,17 @@
 	import { TypeAhead } from '$lib/components/ui/typeahead/';
 	import type { Ingredient } from '../../stores/ingredient';
 	import { ingredientStore } from '../../stores/ingredient';
-	import { groceryListStore } from '../../stores/groceryList';
+	import { groceryLists } from '../../stores/groceryList.svelte';
 	import IngredientListItem from './IngredientListItem.svelte';
+	import ListChips from './ListChips.svelte';
 	import { ShoppingCartIcon } from '@lucide/svelte';
 
-	const ingredientList = groceryListStore;
 	let selectedIngredient: Ingredient | null = $state(null);
 	let searchValue = $state('');
 	let availableIngredients: Ingredient[] = $state([]);
 
 	$effect(() => {
-		ingredientList.initialize();
+		groceryLists.initialize();
 		(async () => {
 			try {
 				availableIngredients = await $ingredientStore;
@@ -23,53 +23,20 @@
 		})();
 	});
 
-	const AddIngredient = (ingredient: Ingredient) => {
-		const existingIngredient = ingredientList.value.find((i) => i.id === ingredient.id);
-		if (existingIngredient) {
-			updateQuantity(existingIngredient, 1);
-		} else {
-			const newIngredient: Ingredient = {
-				...ingredient,
-				quantity: 1
-			};
-			ingredientList.value = [...ingredientList.value, newIngredient];
-		}
-		ingredientList.save();
-		selectedIngredient = null;
-		searchValue = '';
-	};
-
-	const AddCustomIngredient = (name: string) => {
-		if (!name.trim()) return;
-
-		const newIngredient: Ingredient = {
-			id: ingredientList.value.length ? Math.max(...ingredientList.value.map((i) => i.id)) + 1 : 1,
-			name: name.trim(),
-			quantity: 1
-		};
-
-		ingredientList.value = [...ingredientList.value, newIngredient];
-		ingredientList.save();
-		selectedIngredient = null;
-		searchValue = '';
-	};
-
-	const updateQuantity = (ingredient: Ingredient, delta: number) => {
-		ingredientList.value = ingredientList.value.map((i) =>
-			i.id === ingredient.id ? { ...i, quantity: Math.max(0, i.quantity + delta) } : i
-		);
-		ingredientList.save();
-	};
-
-	const deleteIngredient = (ingredient: Ingredient) => {
-		ingredientList.value = ingredientList.value.filter((i) => i.id !== ingredient.id);
-		ingredientList.save();
-	};
-
 	const handleSelect = (event: any) => {
-		AddIngredient(event.detail.item);
+		groceryLists.addItem(event.detail.item);
+		selectedIngredient = null;
+		searchValue = '';
+	};
+
+	const addCustom = (name: string) => {
+		groceryLists.addCustomItem(name);
+		selectedIngredient = null;
+		searchValue = '';
 	};
 </script>
+
+<ListChips />
 
 <div class="flex flex-row gap-2">
 	<TypeAhead
@@ -86,27 +53,22 @@
 			threshold: 0.3
 		}}
 		allowCustomValue={true}
-		onCustomValue={AddCustomIngredient}
+		onCustomValue={addCustom}
 		on:select={handleSelect}
 	/>
 </div>
-{#each ingredientList.value as ingredient (ingredient.id)}
+{#each groceryLists.activeList.items as ingredient (ingredient.id)}
 	<IngredientListItem
 		{ingredient}
-		onUpdateQuantity={updateQuantity}
-		onDelete={deleteIngredient}
-		onQuantityChange={(ingredient, quantity) => {
-			ingredientList.value = ingredientList.value.map((i) =>
-				i.id === ingredient.id ? { ...i, quantity } : i
-			);
-			ingredientList.save();
-		}}
+		onUpdateQuantity={(i, delta) => groceryLists.updateQuantity(i.id, delta)}
+		onDelete={(i) => groceryLists.removeItem(i.id)}
+		onQuantityChange={(i, quantity) => groceryLists.setQuantity(i.id, quantity)}
 	/>
 {/each}
-{#if !ingredientList.value.length}
+{#if !groceryLists.activeList.items.length}
 	<div class="flex items-center justify-center w-full h-[50vh] flex-col gap-4">
 		<span class="w-[15%] h-[15%] text-cyan-700"><ShoppingCartIcon size="large" /></span>
-		<span class="text-2xl">No items in grocery list!</span>
+		<span class="text-2xl">No items in this list!</span>
 		<span class="text-muted-foreground">Add items by searching for ingredients</span>
 	</div>
 {/if}

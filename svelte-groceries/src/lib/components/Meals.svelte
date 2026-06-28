@@ -18,12 +18,11 @@
 	import { PlusIcon, EditIcon, ChevronDownIcon, ChevronUpIcon, HamburgerIcon, TrashIcon } from '@lucide/svelte';
 	import type { Meal } from '../../stores/meal';
 	import { mealStore } from '../../stores/meal';
-	import { groceryListStore } from '../../stores/groceryList';
+	import { groceryLists } from '../../stores/groceryList.svelte';
 	import IngredientListItem from './IngredientListItem.svelte';
 	import MealDialog from './MealDialog.svelte';
 
 	const meals = mealStore;
-	const groceryList = groceryListStore;
 
 	let searchValue = $state('');
 	let filteredMeals: Meal[] = $state([]);
@@ -60,16 +59,7 @@
 	};
 
 	const addMealToGroceryList = (meal: Meal) => {
-		meal.ingredients.forEach((mealIngredient) => {
-			const existingIngredient = groceryList.value.find((i) => i.id === mealIngredient.id);
-			if (existingIngredient) {
-				groceryList.value = groceryList.value.map((i) =>
-					i.id === mealIngredient.id ? { ...i, quantity: i.quantity + mealIngredient.quantity } : i
-				);
-			} else {
-				groceryList.value = [...groceryList.value, { ...mealIngredient }];
-			}
-		});
+		groceryLists.addMealIngredients(meal.ingredients);
 	};
 
 	const saveMeal = (meal: Meal) => {
